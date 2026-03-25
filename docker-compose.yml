@@ -18,9 +18,9 @@ x-common: &common
   shm_size: "1g"
   restart: unless-stopped
   environment: &common-env
-    primaryhost: "172.11.0.2"
+    primaryhost: "10.24.62.2"
     primaryname: "primary"
-    standbyhosts: "172.11.0.3"
+    standbyhosts: "10.24.62.3"
     standbynames: "standby1"
     GS_PASSWORD: "Xiding@2023"
 
@@ -29,7 +29,7 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.11.0.0/24
+        - subnet: 10.24.62.0/24
 
 services:
   opengauss-primary:
@@ -38,7 +38,7 @@ services:
     hostname: primary
     networks:
       og-network:
-        ipv4_address: 172.11.0.2
+        ipv4_address: 10.24.62.2
     ports:
       - "5432:5432"
     volumes:
@@ -49,7 +49,7 @@ services:
     hostname: standby1
     networks:
       og-network:
-        ipv4_address: 172.11.0.3
+        ipv4_address: 10.24.62.3
     ports:
       - "6432:5432"
     volumes:
