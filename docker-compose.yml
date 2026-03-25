@@ -1,0 +1,60 @@
+# openGauss CM 集群 - 一主一备
+# 镜像: swr.cn-east-3.myhuaweicloud.com/intetech/opengauss-cm:6.0.2
+# 用法: docker compose up -d
+# 查看集群状态: docker exec -it opengauss-primary su - omm -c "cm_ctl query -Cvid"
+# 远程连接: psql -h <host> -p 5432 -U gaussdb -d postgres
+
+x-common: &common
+  image: swr.cn-east-3.myhuaweicloud.com/intetech/opengauss-cm:6.0.2
+  ulimits:
+    nofile:
+      soft: 1000000
+      hard: 1000000
+  sysctls:
+    - kernel.sem=250 6400000 1000 25600
+  security_opt:
+    - seccomp=unconfined
+  privileged: false
+  shm_size: "1g"
+  restart: unless-stopped
+  environment: &common-env
+    primaryhost: "172.11.0.2"
+    primaryname: "primary"
+    standbyhosts: "172.11.0.3"
+    standbynames: "standby1"
+    GS_PASSWORD: "Xiding@2023"
+
+networks:
+  og-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.11.0.0/24
+
+services:
+  opengauss-primary:
+    <<: *common
+    container_name: opengauss-primary
+    hostname: primary
+    networks:
+      og-network:
+        ipv4_address: 172.11.0.2
+    ports:
+      - "5432:5432"
+    volumes:
+      - opengauss-primary-data:/volume
+  opengauss-standby:
+    <<: *common
+    container_name: opengauss-standby
+    hostname: standby1
+    networks:
+      og-network:
+        ipv4_address: 172.11.0.3
+    ports:
+      - "6432:5432"
+    volumes:
+      - opengauss-standby-data:/volume
+
+volumes:
+  opengauss-primary-data:
+  opengauss-standby-data:
